@@ -5,7 +5,7 @@ import type { Part } from '../types'
 
 // Figures after the mode hint; empty while the full bar is on.
 const partsAtom = atom({ plugin: 'statusbar', key: 'parts' } as const, [] as Part[])
-const SCRIPT = '/home/san/workspace/personal/tools/claude-statusbar/claude-statusbar/set-statusline.sh'
+const SCRIPT = '/home/san/workspace/personal/tools/claude-statusbar/set-statusline.sh'
 // Nerd Font glyphs, the same as the full bar's
 const NF = { ctx: '\u{F035B}', cache: '\u{F1C0}', h5: '\u{F051F}', d7: '\u{F073}' } as const
 
