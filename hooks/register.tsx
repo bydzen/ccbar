@@ -15,6 +15,10 @@ const AMBER = '#b58900'
 const ORANGE = '#c75f00'
 const PURPLE = '#875fd7'
 
+// Cache expiry seen at session start; once it moves, this session has had a response.
+let startAt: number | undefined
+let responded = false
+
 const dur = (ms: number): string => {
   const m = Math.max(0, Math.floor(ms / 60_000))
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m` : `${m}m`
@@ -38,8 +42,12 @@ async function refresh($: EngineInterface): Promise<void> {
       parts.push({ label: `${NF.ctx} ctx`, color: 'blue', value: `${tok(used)}/${tok(c.window)}`, valueColor: level(c.percent) })
     }
     if (u.promptCache) {
-      const left = (u.promptCache.expiresAt ?? 0) - (await $.clock.now())
-      parts.push({ label: `${NF.cache} cc`, color: ORANGE, value: left > 0 ? dur(left) : 'cold', valueColor: left > 0 ? 'green' : 'red' })
+      const at = u.promptCache.expiresAt
+      if (at !== undefined && at !== startAt) responded = true
+      const left = (at ?? 0) - (await $.clock.now())
+      // Neutral until this session's first response, so an expired cache on open isn't red
+      const [value, valueColor] = left > 0 ? [dur(left), 'green'] : responded ? ['cold', 'red'] : ['–', 'gray']
+      parts.push({ label: `${NF.cache} cc`, color: ORANGE, value, valueColor })
     }
     for (const [kind, label] of [['five_hour', `${NF.h5} 5h`], ['seven_day', `${NF.d7} 7d`]] as const) {
       const r = u.rateLimits.find(l => l.kind === kind)
@@ -54,6 +62,8 @@ export const register: Register = on => {
     await $.command.register({
       name: 'bar', description: 'Switch the status bar', argumentHint: '[simple|full]', immediate: true,
     })
+    startAt = (await $.session.usage()).promptCache?.expiresAt
+    responded = false
     void refresh($)
     $.clock.every(10_000, () => void refresh($))
     return next(e)
