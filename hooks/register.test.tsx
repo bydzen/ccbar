@@ -27,7 +27,7 @@ for (const preset of ['simple', 'full']) {
   })
 }
 
-test('expired cache: neutral on open, cold after a response', async ($, on) => {
+test('expired cache shows a dash, on open and when idle', async ($, on) => {
   let at = 1000
   on('command.register', () => ({ value: { command: 'bar' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -53,5 +53,5 @@ test('expired cache: neutral on open, cold after a response', async ($, on) => {
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   expect(await cc()).toBe('\u{F1C0} cc –')
   at = 2000 // a response moved the expiry, and it has since passed
-  expect(await cc()).toBe('\u{F1C0} cc cold')
+  expect(await cc()).toBe('\u{F1C0} cc –')
 })
