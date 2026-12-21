@@ -1,1 +1,10 @@
-{ "name": "statusbar", "version": "0.1.0", "description": "Switch the status bar between simple and full with /bar", "types": "./types/index.d.ts" }
+{
+  "name": "ccbar",
+  "version": "0.1.0",
+  "description": "Switch the status bar between simple and full with /bar",
+  "author": {
+    "name": "bydzen"
+  },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

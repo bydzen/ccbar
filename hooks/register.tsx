@@ -1,19 +1,25 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Part } from '../types'
+import type { Hue, Part } from '../types'
 
 // Figures after the mode hint; empty while the full bar is on.
-const partsAtom = atom({ plugin: 'statusbar', key: 'parts' } as const, [] as Part[])
-const SCRIPT = '/home/san/workspace/personal/tools/claude-statusbar/set-statusline.sh'
+const partsAtom = atom({ plugin: 'ccbar', key: 'parts' } as const, [] as Part[])
+const darkAtom = atom({ plugin: 'ccbar', key: 'dark' } as const, false as boolean)
 // Nerd Font glyphs, the same as the full bar's
 const NF = { ctx: '\u{F035B}', cache: '\u{F1C0}', h5: '\u{F051F}', d7: '\u{F073}' } as const
 
-// green <50, amber <80, red otherwise
-const level = (v: number): string => (v >= 80 ? 'red' : v >= 50 ? AMBER : 'green')
-const AMBER = '#b58900'
-const ORANGE = '#c75f00'
-const PURPLE = '#875fd7'
+// The full bar's 256-color palettes, as hex
+const LIGHT: Record<Hue, string> = {
+  blue: '#005faf', green: '#00875f', purple: '#875faf', yellow: '#af8700', red: '#d70000', orange: '#d75f00', gray: '#808080',
+}
+const DARK: Record<Hue, string> = {
+  blue: '#5fafff', green: '#87d787', purple: '#af87ff', yellow: '#d7af5f', red: '#ff5f5f', orange: '#ff875f', gray: '#a8a8a8',
+}
+const DARK_LINE = '#626262'
+
+// green <50, yellow <80, red otherwise
+const level = (v: number): Hue => (v >= 80 ? 'red' : v >= 50 ? 'yellow' : 'green')
 
 // Cache expiry seen at session start; once it moves, this session has had a response.
 
@@ -28,11 +34,21 @@ const tok = (n: number): string => {
   return n >= 1000 ? `${Math.floor(n / 1000)}k` : `${Math.floor(n)}`
 }
 
+// Follows the desktop setting, like the full bar; light when it can't be read.
+async function isDark($: EngineInterface): Promise<boolean> {
+  try {
+    const r = await $.process.run(['gsettings', 'get', 'org.gnome.desktop.interface', 'color-scheme'], { timeoutMs: 2000 })
+    return r.stdout.includes('dark')
+  } catch { return false }
+}
+
 async function refresh($: EngineInterface): Promise<void> {
   const parts: Part[] = []
   if ((await $.store.get('preset')) !== 'full') {
+    const dark = await isDark($)
+    await update($, darkAtom, () => dark)
     const u = await $.session.usage()
-    const pct = (label: string, color: string, v: number): void =>
+    const pct = (label: string, color: Hue, v: number): void =>
       void parts.push({ label, color, value: `${Math.floor(v)}%`, valueColor: level(v) })
     const c = u.context
     if (c.percent !== undefined) {
@@ -41,12 +57,12 @@ async function refresh($: EngineInterface): Promise<void> {
     }
     if (u.promptCache) {
       const left = (u.promptCache.expiresAt ?? 0) - (await $.clock.now())
-      const [value, valueColor] = left > 0 ? [dur(left), 'green'] : ['–', 'gray']
-      parts.push({ label: `${NF.cache} cc`, color: ORANGE, value, valueColor })
+      const [value, valueColor]: [string, Hue] = left > 0 ? [dur(left), 'green'] : ['–', 'gray']
+      parts.push({ label: `${NF.cache} cc`, color: 'orange', value, valueColor })
     }
     for (const [kind, label] of [['five_hour', `${NF.h5} 5h`], ['seven_day', `${NF.d7} 7d`]] as const) {
       const r = u.rateLimits.find(l => l.kind === kind)
-      if (r) pct(label, PURPLE, r.percentUsed)
+      if (r) pct(label, 'purple', r.percentUsed)
     }
   }
   await update($, partsAtom, () => parts)
@@ -70,7 +86,7 @@ export const register: Register = on => {
   on('command.run', { command: 'bar' }, async ($, e) => {
     const name = e.args.trim()
     if (name !== 'simple' && name !== 'full') return { text: 'Usage: /bar simple or /bar full' }
-    const r = await $.process.run(['bash', SCRIPT, name], { timeoutMs: 5000 })
+    const r = await $.process.run(['bash', `${$.plugin.root}/set-statusline.sh`, name], { timeoutMs: 5000 })
     if (r.exitCode !== 0) return { text: `Could not switch: ${r.stderr.trim()}` }
     await $.store.set('preset', name)
     await refresh($)
@@ -80,6 +96,10 @@ export const register: Register = on => {
   on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
     const parts = await read($, partsAtom)
     if (parts.length === 0) return next(e)
+    const dark = await read($, darkAtom)
+    const hues = dark ? DARK : LIGHT
+    const line = dark ? { color: DARK_LINE } : { dimColor: true }
+    const dim = dark ? { color: DARK.gray } : { dimColor: true }
     const { Text } = $.ui.resolve(e)
     // The engine draws "<mode> · " before this tree. Its own node takes a whole
     // row, so its text (esc to interrupt, pills) is redrawn after the figures.
@@ -88,12 +108,13 @@ export const register: Register = on => {
       <Text wrap="truncate-end">
         {parts.map((p, i) => (
           <Text>
-            {i > 0 && <Text dimColor> · </Text>}
-            <Text color={p.color}>{p.label} </Text>
-            <Text color={p.valueColor}>{p.value}</Text>
+            {i > 0 && <Text {...line}> · </Text>}
+            <Text color={hues[p.color]}>{p.label} </Text>
+            <Text color={hues[p.valueColor]}>{p.value}</Text>
           </Text>
         ))}
-        {rest !== '' && <Text dimColor> · {rest}</Text>}
+        {rest !== '' && <Text {...line}> · </Text>}
+        {rest !== '' && <Text {...dim}>{rest}</Text>}
       </Text>
     )
   })

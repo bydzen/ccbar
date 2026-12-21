@@ -1,4 +1,4 @@
-# claude-statusbar
+# ccbar
 
 Part of `personal / tools / claude-statusbar`. Read the workspace rules first: `~/workspace/hub/AGENTS.md`.
 

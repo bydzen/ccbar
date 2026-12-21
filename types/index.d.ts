@@ -1,8 +1,9 @@
 // One figure: colored icon and label, then its colored value.
-export type Part = { label: string; color: string; value: string; valueColor: string }
+export type Hue = 'blue' | 'green' | 'purple' | 'yellow' | 'red' | 'orange' | 'gray'
+export type Part = { label: string; color: Hue; value: string; valueColor: Hue }
 
 declare module 'claude-code' {
   interface PluginState {
-    statusbar: { parts: Part[] }
+    ccbar: { parts: Part[]; dark: boolean }
   }
 }

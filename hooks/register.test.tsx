@@ -20,7 +20,7 @@ for (const preset of ['simple', 'full']) {
     })
     await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
     await $.command.run({ command: 'bar', args: preset } as never)
-    const ui = await $.ui.mount({ plugin: 'statusbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '(shift+tab to cycle)' } } as never)
+    const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '(shift+tab to cycle)' } } as never)
     const row = await ui.find({ type: 'Text', text: /ctx/ })
     expect(row?.text ?? '').toBe(preset === 'full' ? '' : '\u{F035B} ctx 10k/200k · \u{F1C0} cc 54m · \u{F051F} 5h 12% · \u{F073} 7d 30%')
     await ui.unmount()
@@ -45,7 +45,7 @@ test('expired cache shows a dash, on open and when idle', async ($, on) => {
   })
   const cc = async (): Promise<string> => {
     await $.command.run({ command: 'bar', args: 'simple' } as never)
-    const ui = await $.ui.mount({ plugin: 'statusbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
+    const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
     const text = (await ui.find({ type: 'Text', text: /cc/ }))?.text ?? ''
     await ui.unmount()
     return text
@@ -55,3 +55,24 @@ test('expired cache shows a dash, on open and when idle', async ($, on) => {
   at = 2000 // a response moved the expiry, and it has since passed
   expect(await cc()).toBe('\u{F1C0} cc –')
 })
+
+for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']] as const) {
+  test(`colors on ${scheme}`, async ($, on) => {
+    on('command.register', () => ({ value: { command: 'bar' } }))
+    on('session.start', (_, e) => ({ cwd: e.cwd }))
+    on('store.get', () => ({ value: 'simple' }))
+    on('clock.now', () => ({ value: 0 }))
+    on('clock.every', () => ({ value: undefined }) as never)
+    on('process.run', () => ({ value: { exitCode: 0, stdout: `'${scheme}'\n`, stderr: '' } }) as never)
+    on('store.set', () => ({ value: undefined }) as never)
+    on('session.usage', () => ({ value: {
+      startedAt: 0, context: { window: 200_000, tokens: 10_000, percent: 5 }, rateLimits: [],
+    } }) as never)
+    await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+    await $.command.run({ command: 'bar', args: 'simple' } as never)
+    const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
+    const label = await ui.find({ type: 'Text', text: /^\u{F035B} ctx $/u })
+    expect(label?.props.color).toBe(blue)
+    await ui.unmount()
+  })
+}
