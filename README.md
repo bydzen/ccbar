@@ -2,6 +2,8 @@
 
 A status bar mod for Claude Code, with colors for light and dark mode.
 
+![Full status bar in dark mode](assets/full-dark.png)
+
 | Command | Shows |
 |---|---|
 | `/bar simple` | Context, cache timer, and 5h/7d usage beside the mode hint |
