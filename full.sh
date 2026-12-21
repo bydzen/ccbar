@@ -59,7 +59,7 @@ elif [[ -r $lim ]]; then
 fi
 
 # auto-compact window from settings (not in the status line input)
-acwin=$(jq -r --arg m "$modelid" 'if .autoCompactEnabled == false then empty else (.modelSettings[$m].autoCompactWindow // empty) end' "$HOME/.claude/settings.json" 2>/dev/null)
+acwin=$(jq -r --arg m "$modelid" 'if .autoCompactEnabled == false then empty else (.modelSettings[$m].autoCompactWindow // empty) end' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null)
 [[ -n $acwin && -n $ctxsize ]] && (( acwin < ctxsize )) && ctxsize=$acwin && autoc=1
 
 # color a percentage: green <50, yellow <80, red otherwise

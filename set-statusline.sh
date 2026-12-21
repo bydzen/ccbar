@@ -8,6 +8,8 @@ case ${1:-} in
   full) filter='.statusLine = {type: "command", command: ("bash " + ($script | @sh)), refreshInterval: 1}' ;;
   *) echo 'usage: set-statusline.sh simple|full' >&2; exit 2 ;;
 esac
+# no settings yet: start from an empty object
+[[ -s $f ]] || { mkdir -p "$(dirname "$f")"; echo '{}' > "$f"; }
 tmp=$(mktemp "$f.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 jq --arg script "$dir/full.sh" "$filter" "$f" > "$tmp"
