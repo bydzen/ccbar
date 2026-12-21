@@ -76,3 +76,23 @@ for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']
     await ui.unmount()
   })
 }
+
+test('context is measured against the auto-compact limit', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'bar' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('store.get', () => ({ value: 'simple' }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.every', () => ({ value: undefined }) as never)
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
+  on('store.set', () => ({ value: undefined }) as never)
+  on('session.usage', () => ({ value: {
+    startedAt: 0, rateLimits: [],
+    context: { window: 1_000_000, tokens: 180_000, percent: 18, breakdown: { rawMaxTokens: 300_000 } },
+  } }) as never)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.command.run({ command: 'bar', args: 'simple' } as never)
+  const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
+  const value = await ui.find({ type: 'Text', text: /^180k\/300k$/ })
+  expect(value?.props.color).toBe('#af8700')
+  await ui.unmount()
+})

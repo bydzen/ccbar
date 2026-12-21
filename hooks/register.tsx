@@ -47,13 +47,15 @@ async function refresh($: EngineInterface): Promise<void> {
   if ((await $.store.get('preset')) !== 'full') {
     const dark = await isDark($)
     await update($, darkAtom, () => dark)
-    const u = await $.session.usage()
+    const u = await $.session.usage({ breakdown: 'summary' })
     const pct = (label: string, color: Hue, v: number): void =>
       void parts.push({ label, color, value: `${Math.floor(v)}%`, valueColor: level(v) })
     const c = u.context
     if (c.percent !== undefined) {
       const used = c.tokens ?? (c.percent * c.window) / 100
-      parts.push({ label: `${NF.ctx} ctx`, color: 'blue', value: `${tok(used)}/${tok(c.window)}`, valueColor: level(c.percent) })
+      // the auto-compact limit when it is smaller than the model's window
+      const limit = c.breakdown?.rawMaxTokens ?? c.window
+      parts.push({ label: `${NF.ctx} ctx`, color: 'blue', value: `${tok(used)}/${tok(limit)}`, valueColor: level((used / limit) * 100) })
     }
     if (u.promptCache) {
       const left = (u.promptCache.expiresAt ?? 0) - (await $.clock.now())
