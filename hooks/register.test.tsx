@@ -27,8 +27,8 @@ for (const preset of ['simple', 'full']) {
   })
 }
 
-test('expired cache shows a dash, on open and when idle', async ($, on) => {
-  let at = 1000
+test('cache shows a dash before any expiry, cold once expired', async ($, on) => {
+  let at: number | undefined
   on('command.register', () => ({ value: { command: 'ccbar' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('store.get', () => ({ value: 'simple' }))
@@ -52,8 +52,8 @@ test('expired cache shows a dash, on open and when idle', async ($, on) => {
   }
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   expect(await cc()).toBe('\u{F1C0} cc –')
-  at = 2000 // a response moved the expiry, and it has since passed
-  expect(await cc()).toBe('\u{F1C0} cc –')
+  at = 2000 // already passed
+  expect(await cc()).toBe('\u{F1C0} cc cold')
 })
 
 for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']] as const) {

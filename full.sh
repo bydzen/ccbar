@@ -124,12 +124,13 @@ fi
 [[ -n $cost ]] && { s; printf '\e['$YELLOW'm%s %.2f\e[0m' "$I_COST" "$cost"; }
 
 # prompt cache countdown
-# (no expiry yet or expired = dash)
+# (expired = cold, no expiry yet = dash)
 s
 left=$(( ${cexp:-0} - now ))
 if (( left > 0 )); then printf '\e['$ORANGE'm%s\e[0m \e['$GREEN'm%s\e[0m' "$I_CACHE" "$(dur "$left")"
+elif [[ -n $cexp ]]; then printf '\e['$ORANGE'm%s\e[0m \e['$RED'mcold\e[0m' "$I_CACHE"
 else printf '\e['$ORANGE'm%s\e[0m \e['$GREY'm–\e[0m' "$I_CACHE"; fi
-[[ -n $hit ]] && printf ' \e['$GREY'mhit %s%%\e[0m' "$(awk -v h="$hit" 'BEGIN{printf "%d", h*100}')"
+(( left > 0 )) && [[ -n $hit ]] && printf ' \e['$GREY'mhit %s%%\e[0m' "$(awk -v h="$hit" 'BEGIN{printf "%d", h*100}')"
 
 [[ -n $r5 ]] && { s; printf '\e['$PURPLE'm%s 5h\e[0m %s' "$I_5H" "$(pct "$r5")"; [[ -n $r5at ]] && printf ' \e['$GREY'm%s %s\e[0m' "$I_RESET" "$(dur $((r5at - now)))"; }
 [[ -n $r7 ]] && { s; printf '\e['$PURPLE'm%s 7d\e[0m %s' "$I_7D" "$(pct "$r7")"; [[ -n $r7at ]] && printf ' \e['$GREY'm%s %s\e[0m' "$I_RESET" "$(dur $((r7at - now)))"; }

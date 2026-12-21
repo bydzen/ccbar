@@ -21,8 +21,6 @@ const DARK_LINE = '#626262'
 // green <50, yellow <80, red otherwise
 const level = (v: number): Hue => (v >= 80 ? 'red' : v >= 50 ? 'yellow' : 'green')
 
-// Cache expiry seen at session start; once it moves, this session has had a response.
-
 const dur = (ms: number): string => {
   const m = Math.max(0, Math.floor(ms / 60_000))
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}m` : `${m}m`
@@ -58,8 +56,10 @@ async function refresh($: EngineInterface): Promise<void> {
       parts.push({ label: `${NF.ctx} ctx`, color: 'blue', value: `${tok(used)}/${tok(limit)}`, valueColor: level((used / limit) * 100) })
     }
     if (u.promptCache) {
-      const left = (u.promptCache.expiresAt ?? 0) - (await $.clock.now())
-      const [value, valueColor]: [string, Hue] = left > 0 ? [dur(left), 'green'] : ['–', 'gray']
+      const at = u.promptCache.expiresAt
+      const left = (at ?? 0) - (await $.clock.now())
+      // expired = cold, no expiry yet = dash
+      const [value, valueColor]: [string, Hue] = left > 0 ? [dur(left), 'green'] : at ? ['cold', 'red'] : ['–', 'gray']
       parts.push({ label: `${NF.cache} cc`, color: 'orange', value, valueColor })
     }
     for (const [kind, label] of [['five_hour', `${NF.h5} 5h`], ['seven_day', `${NF.d7} 7d`]] as const) {
