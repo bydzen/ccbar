@@ -2,7 +2,13 @@
 
 A status bar mod for Claude Code, with colors for light and dark mode.
 
+`/bar full`
+
 ![Full status bar in dark mode](assets/full-dark.png)
+
+`/bar simple`
+
+![Simple status bar in dark mode](assets/simple-dark.png)
 
 | Command | Shows |
 |---|---|
