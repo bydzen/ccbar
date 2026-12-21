@@ -7,7 +7,7 @@
     {
       "name": "ccbar",
       "source": "./",
-      "description": "Switch the status bar between simple and full with /bar"
+      "description": "Switch the status bar between simple and full with /ccbar"
     }
   ]
 }

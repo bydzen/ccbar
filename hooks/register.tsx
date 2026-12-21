@@ -73,7 +73,7 @@ async function refresh($: EngineInterface): Promise<void> {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
-      name: 'bar', description: 'Switch the status bar', argumentHint: '[simple|full]', immediate: true,
+      name: 'ccbar', description: 'Switch the status bar', argumentHint: '[simple|full]', immediate: true,
     })
     void refresh($)
     $.clock.every(10_000, () => void refresh($))
@@ -85,9 +85,9 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'bar' }, async ($, e) => {
+  on('command.run', { command: 'ccbar' }, async ($, e) => {
     const name = e.args.trim()
-    if (name !== 'simple' && name !== 'full') return { text: 'Usage: /bar simple or /bar full' }
+    if (name !== 'simple' && name !== 'full') return { text: 'Usage: /ccbar simple or /ccbar full' }
     const r = await $.process.run(['bash', `${$.plugin.root}/set-statusline.sh`, name], { timeoutMs: 5000 })
     if (r.exitCode !== 0) return { text: `Could not switch: ${r.stderr.trim()}` }
     await $.store.set('preset', name)

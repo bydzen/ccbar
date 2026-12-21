@@ -2,18 +2,18 @@
 
 A status bar mod for Claude Code, with colors for light and dark mode.
 
-`/bar full`
+`/ccbar full`
 
 ![Full status bar in dark mode](assets/full-dark.png)
 
-`/bar simple`
+`/ccbar simple`
 
 ![Simple status bar in dark mode](assets/simple-dark.png)
 
 | Command | Shows |
 |---|---|
-| `/bar simple` | Context, cache timer, and 5h/7d usage beside the mode hint |
-| `/bar full` | Two rows: folder, git, model and effort, then context, cost, cache, and 5h/7d usage with reset times |
+| `/ccbar simple` | Context, cache timer, and 5h/7d usage beside the mode hint |
+| `/ccbar full` | Two rows: folder, git, model and effort, then context, cost, cache, and 5h/7d usage with reset times |
 
 ## Install
 
@@ -21,7 +21,7 @@ A status bar mod for Claude Code, with colors for light and dark mode.
 /plugin install ccbar --marketplace bydzen/ccbar
 ```
 
-Restart Claude Code, then run `/bar simple` or `/bar full`.
+Restart Claude Code, then run `/ccbar simple` or `/ccbar full`.
 
 ## Requirements
 
@@ -31,9 +31,9 @@ Restart Claude Code, then run `/bar simple` or `/bar full`.
 
 ## Good to know
 
-- Both commands change `statusLine` in `~/.claude/settings.json`. If you have your own status line, back it up first: `/bar` replaces or removes it.
-- `/bar full` saves the path of the installed `full.sh`. Run it again after updating the plugin.
-- Before uninstalling, run `/bar simple` to remove that setting.
+- Both commands change `statusLine` in `~/.claude/settings.json`. If you have your own status line, back it up first: `/ccbar` replaces or removes it.
+- `/ccbar full` saves the path of the installed `full.sh`. Run it again after updating the plugin.
+- Before uninstalling, run `/ccbar simple` to remove that setting.
 
 ## Links
 

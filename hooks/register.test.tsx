@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 for (const preset of ['simple', 'full']) {
   test(`hint tail in ${preset}`, async ($, on) => {
-    on('command.register', () => ({ value: { command: 'bar' } }))
+    on('command.register', () => ({ value: { command: 'ccbar' } }))
     on('session.start', (_, e) => ({ cwd: e.cwd }))
     on('store.get', () => ({ value: preset }))
     on('clock.now', () => ({ value: 0 }))
@@ -19,7 +19,7 @@ for (const preset of ['simple', 'full']) {
       return <Text>x</Text>
     })
     await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-    await $.command.run({ command: 'bar', args: preset } as never)
+    await $.command.run({ command: 'ccbar', args: preset } as never)
     const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '(shift+tab to cycle)' } } as never)
     const row = await ui.find({ type: 'Text', text: /ctx/ })
     expect(row?.text ?? '').toBe(preset === 'full' ? '' : '\u{F035B} ctx 10k/200k · \u{F1C0} cc 54m · \u{F051F} 5h 12% · \u{F073} 7d 30%')
@@ -29,7 +29,7 @@ for (const preset of ['simple', 'full']) {
 
 test('expired cache shows a dash, on open and when idle', async ($, on) => {
   let at = 1000
-  on('command.register', () => ({ value: { command: 'bar' } }))
+  on('command.register', () => ({ value: { command: 'ccbar' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('store.get', () => ({ value: 'simple' }))
   on('clock.now', () => ({ value: 10_000_000 }))
@@ -44,7 +44,7 @@ test('expired cache shows a dash, on open and when idle', async ($, on) => {
     return <Text>x</Text>
   })
   const cc = async (): Promise<string> => {
-    await $.command.run({ command: 'bar', args: 'simple' } as never)
+    await $.command.run({ command: 'ccbar', args: 'simple' } as never)
     const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
     const text = (await ui.find({ type: 'Text', text: /cc/ }))?.text ?? ''
     await ui.unmount()
@@ -58,7 +58,7 @@ test('expired cache shows a dash, on open and when idle', async ($, on) => {
 
 for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']] as const) {
   test(`colors on ${scheme}`, async ($, on) => {
-    on('command.register', () => ({ value: { command: 'bar' } }))
+    on('command.register', () => ({ value: { command: 'ccbar' } }))
     on('session.start', (_, e) => ({ cwd: e.cwd }))
     on('store.get', () => ({ value: 'simple' }))
     on('clock.now', () => ({ value: 0 }))
@@ -69,7 +69,7 @@ for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']
       startedAt: 0, context: { window: 200_000, tokens: 10_000, percent: 5 }, rateLimits: [],
     } }) as never)
     await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-    await $.command.run({ command: 'bar', args: 'simple' } as never)
+    await $.command.run({ command: 'ccbar', args: 'simple' } as never)
     const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
     const label = await ui.find({ type: 'Text', text: /^\u{F035B} ctx $/u })
     expect(label?.props.color).toBe(blue)
@@ -78,7 +78,7 @@ for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']
 }
 
 test('context is measured against the auto-compact limit', async ($, on) => {
-  on('command.register', () => ({ value: { command: 'bar' } }))
+  on('command.register', () => ({ value: { command: 'ccbar' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('store.get', () => ({ value: 'simple' }))
   on('clock.now', () => ({ value: 0 }))
@@ -90,7 +90,7 @@ test('context is measured against the auto-compact limit', async ($, on) => {
     context: { window: 1_000_000, tokens: 180_000, percent: 18, breakdown: { rawMaxTokens: 300_000 } },
   } }) as never)
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  await $.command.run({ command: 'bar', args: 'simple' } as never)
+  await $.command.run({ command: 'ccbar', args: 'simple' } as never)
   const ui = await $.ui.mount({ plugin: 'ccbar', component: 'PromptHint', surface: 'terminal', props: { isDraft: false, isWorking: false, hint: '' } } as never)
   const value = await ui.find({ type: 'Text', text: /^180k\/300k$/ })
   expect(value?.props.color).toBe('#af8700')

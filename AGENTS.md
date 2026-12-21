@@ -4,7 +4,7 @@ Part of `personal / tools / claude-statusbar`. Read the workspace rules first: `
 
 ## What this is
 
-Claude Code status bar mod (`/bar simple`, `/bar full`)
+Claude Code status bar mod (`/ccbar simple`, `/ccbar full`)
 
 ## Stack
 

@@ -1,7 +1,7 @@
 {
   "name": "ccbar",
   "version": "0.1.0",
-  "description": "Switch the status bar between simple and full with /bar",
+  "description": "Switch the status bar between simple and full with /ccbar",
   "author": {
     "name": "bydzen"
   },
