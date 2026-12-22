@@ -96,3 +96,24 @@ test('context is measured against the auto-compact limit', async ($, on) => {
   expect(value?.props.color).toBe('#af8700')
   await ui.unmount()
 })
+
+test('full saves the auto-compact limit for full.sh', async ($, on) => {
+  const written: string[] = []
+  on('command.register', () => ({ value: { command: 'ccbar' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('store.get', () => ({ value: 'full' }))
+  on('clock.every', () => ({ value: undefined }) as never)
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
+  on('store.set', () => ({ value: undefined }) as never)
+  on('env.get', () => ({ value: '/home/x' }) as never)
+  on('session.model', () => ({ value: 'claude-opus-5-6[1m]' }) as never)
+  on('fs.read', () => ({ value: '' }) as never)
+  on('fs.write', (_, e) => { written.push(JSON.stringify(e)); return { value: undefined } as never })
+  on('session.usage', () => ({ value: {
+    startedAt: 0, rateLimits: [], context: { window: 1_000_000, breakdown: { rawMaxTokens: 400_000 } },
+  } }) as never)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.command.run({ command: 'ccbar', args: 'full' } as never)
+  expect(written[0] ?? '').toContain('/home/x/.cache/claude-statusline/limit-claude-opus-5-6"')
+  expect(written[0] ?? '').toContain('400000')
+})

@@ -58,8 +58,10 @@ elif [[ -r $lim ]]; then
   [[ -n $r7at ]] && (( r7at <= now )) && r7=0 r7at=
 fi
 
-# auto-compact window from settings (not in the status line input)
-acwin=$(jq -r --arg m "$modelid" 'if .autoCompactEnabled == false then empty else (.modelSettings[$m].autoCompactWindow // empty) end' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null)
+# auto-compact limit (not in the status line input): saved by hooks/register.tsx, else from settings
+acwin=
+[[ -r ${lim%/*}/limit-$modelid ]] && read -r acwin <"${lim%/*}/limit-$modelid"
+[[ $acwin =~ ^[0-9]+$ ]] || acwin=$(jq -r --arg m "$modelid" 'if .autoCompactEnabled == false then empty else (.modelSettings[$m].autoCompactWindow // empty) end' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null)
 [[ -n $acwin && -n $ctxsize ]] && (( acwin < ctxsize )) && ctxsize=$acwin && autoc=1
 
 # color a percentage: green <50, yellow <80, red otherwise

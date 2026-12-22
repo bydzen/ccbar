@@ -40,6 +40,19 @@ async function isDark($: EngineInterface): Promise<boolean> {
   } catch { return false }
 }
 
+// full.sh can't ask for the auto-compact limit, so leave it in a file per model.
+async function saveLimit($: EngineInterface): Promise<void> {
+  try {
+    const limit = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.rawMaxTokens
+    const home = await $.env.get('HOME')
+    if (!limit || !home) return
+    const model = (await $.session.model()).replace(/\[.*$/, '')
+    const file = `${home}/.cache/claude-statusline/limit-${model}`
+    const old = await $.fs.read(file).catch(() => '')
+    if (old !== `${limit}\n`) await $.fs.write(file, `${limit}\n`)
+  } catch { /* full.sh falls back to the settings */ }
+}
+
 async function refresh($: EngineInterface): Promise<void> {
   const parts: Part[] = []
   if ((await $.store.get('preset')) !== 'full') {
@@ -66,7 +79,7 @@ async function refresh($: EngineInterface): Promise<void> {
       const r = u.rateLimits.find(l => l.kind === kind)
       if (r) pct(label, 'purple', r.percentUsed)
     }
-  }
+  } else await saveLimit($)
   await update($, partsAtom, () => parts)
 }
 
