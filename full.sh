@@ -4,8 +4,10 @@
 # 2: ctx, cost, cache timer + hit ratio, 5h/7d usage + reset.
 input=$(cat)
 now=$(date +%s)
-# palette: brighter colors on dark, darker ones on light (follows the desktop setting)
-if [[ $(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null) == *dark* ]]; then
+# palette: brighter colors on dark, darker ones on light (CCBAR_THEME=dark|light, else the desktop setting)
+scheme=$CCBAR_THEME
+[[ $scheme == dark || $scheme == light ]] || scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)
+if [[ $scheme == *dark* ]]; then
   BLUE='38;5;75' GREEN='38;5;114' CYAN='38;5;80' PURPLE='38;5;141' YELLOW='38;5;179' RED='38;5;203' ORANGE='38;5;209'
   EFFORT='38;5;73' GREY='38;5;248' LINE='38;5;241'
 else

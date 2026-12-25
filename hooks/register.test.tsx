@@ -56,8 +56,12 @@ test('cache shows a dash before any expiry, cold once expired', async ($, on) =>
   expect(await cc()).toBe('\u{F1C0} cc cold')
 })
 
-for (const [scheme, blue] of [['prefer-dark', '#5fafff'], ['default', '#005faf']] as const) {
-  test(`colors on ${scheme}`, async ($, on) => {
+for (const [scheme, theme, blue] of [
+  ['prefer-dark', '', '#5fafff'], ['default', '', '#005faf'],
+  ['default', 'dark', '#5fafff'], ['prefer-dark', 'light', '#005faf'],
+] as const) {
+  test(`colors on ${scheme}${theme && ` with CCBAR_THEME=${theme}`}`, async ($, on) => {
+    on('env.get', () => ({ value: theme }) as never)
     on('command.register', () => ({ value: { command: 'ccbar' } }))
     on('session.start', (_, e) => ({ cwd: e.cwd }))
     on('store.get', () => ({ value: 'simple' }))

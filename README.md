@@ -28,6 +28,7 @@ Restart Claude Code, then run `/ccbar simple` or `/ccbar full`.
 - `bash`, `jq` and `awk`; `git` for the branch figures
 - A [Nerd Font](https://www.nerdfonts.com/) in your terminal
 - GNOME for automatic dark colors (read with `gsettings`). Elsewhere the light colors are used.
+- To always use one set of colors, set `CCBAR_THEME` to `dark` or `light` under `env` in `~/.claude/settings.json`.
 
 ## Good to know
 

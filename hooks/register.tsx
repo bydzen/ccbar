@@ -32,9 +32,11 @@ const tok = (n: number): string => {
   return n >= 1000 ? `${Math.floor(n / 1000)}k` : `${Math.floor(n)}`
 }
 
-// Follows the desktop setting, like the full bar; light when it can't be read.
+// CCBAR_THEME=dark|light, else the desktop setting, like the full bar; light when it can't be read.
 async function isDark($: EngineInterface): Promise<boolean> {
   try {
+    const theme = await $.env.get('CCBAR_THEME')
+    if (theme === 'dark' || theme === 'light') return theme === 'dark'
     const r = await $.process.run(['gsettings', 'get', 'org.gnome.desktop.interface', 'color-scheme'], { timeoutMs: 2000 })
     return r.stdout.includes('dark')
   } catch { return false }
